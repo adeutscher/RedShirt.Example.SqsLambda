@@ -12,4 +12,7 @@ services:
       AWS_SECRET_ACCESS_KEY: bar
       # App-specific variables
       LOGLEVEL: Information
-      
+      # Text is easier to read locally. Remove to see the JSON written in AWS.
+      LOGFORMAT: Text
+      # send-request.py sends one record over this limit to show a partial batch failure.
+      MESSAGEHANDLER__MAXBODYLENGTH: 1000
