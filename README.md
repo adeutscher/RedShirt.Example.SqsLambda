@@ -22,11 +22,12 @@ bash init-repo.sh New.Namespace.Here
 Settings come from environment variables. A double underscore separates sections, and names are not case
 sensitive, so `HANDLER__MAXCONCURRENCY` sets `Handler:MaxConcurrency`.
 
-| Variable                             | Default   | Purpose                                                       |
-| ------------------------------------ | --------- | ------------------------------------------------------------- |
-| `LOGLEVEL`                           | `Warning` | Minimum log level (`Trace`, `Debug`, `Information`, etc).     |
-| `HANDLER__MAXCONCURRENCY`            | `10`      | Most records processed at the same time.                      |
-| `HANDLER__TIMEOUTBUFFERMILLISECONDS` | `1000`    | Time kept back before the Lambda deadline to stop processing. |
+| Variable                             | Default   | Purpose                                                             |
+| ------------------------------------ | --------- | ------------------------------------------------------------------- |
+| `LOGLEVEL`                           | `Warning` | Minimum log level (`Trace`, `Debug`, `Information`, etc).           |
+| `LOGFORMAT`                          | `Json`    | `Json` for CloudWatch Logs Insights, or `Text` for reading locally. |
+| `HANDLER__MAXCONCURRENCY`            | `10`      | Most records processed at the same time.                            |
+| `HANDLER__TIMEOUTBUFFERMILLISECONDS` | `1000`    | Time kept back before the Lambda deadline to stop processing.       |
 
 When the timeout buffer is reached, in-flight records are cancelled and records not yet started are skipped. Both are
 returned as batch item failures, so only those records are retried. Message handlers should honour the

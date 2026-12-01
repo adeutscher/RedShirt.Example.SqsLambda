@@ -13,6 +13,9 @@ internal class SafeRecordHandler(ILogger<SafeRecordHandler> logger, IMessageHand
 {
     public async Task<bool> HandleAsync(SQSEvent.SQSMessage message, CancellationToken cancellationToken = default)
     {
+        // Every log line written while handling this record, including from the message handler, carries its ID.
+        using var scope = logger.BeginScope(new Dictionary<string, object?> {["MessageId"] = message.MessageId});
+
         try
         {
             await messageHandler.HandleMessageAsync(message.Body, cancellationToken);

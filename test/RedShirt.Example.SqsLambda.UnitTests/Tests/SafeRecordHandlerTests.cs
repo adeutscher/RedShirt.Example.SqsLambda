@@ -87,4 +87,22 @@ public class SafeRecordHandlerTests
         Assert.Equal(LogLevel.Warning, entry.Level);
         Assert.IsAssignableFrom<OperationCanceledException>(entry.Exception);
     }
+
+    [Fact]
+    public async Task HandleAsync_ShouldLogWithinMessageIdScope()
+    {
+        var messageHandler = new Mock<IMessageHandler>(MockBehavior.Strict);
+        messageHandler.Setup(s => s.HandleMessageAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new Exception("BOOM"));
+
+        var logger = new CapturingLogger<SafeRecordHandler>();
+        var safeHandler = new SafeRecordHandler(logger, messageHandler.Object);
+
+        await safeHandler.HandleAsync(new SQSEvent.SQSMessage {MessageId = "abc", Body = "x"},
+            TestContext.Current.CancellationToken);
+
+        var entry = Assert.Single(logger.Entries);
+        var scope = Assert.IsAssignableFrom<IReadOnlyDictionary<string, object?>>(Assert.Single(entry.Scopes));
+        Assert.Equal("abc", scope["MessageId"]);
+    }
 }
