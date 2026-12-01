@@ -18,6 +18,11 @@ internal class SafeRecordHandler(ILogger<SafeRecordHandler> logger, IMessageHand
             await messageHandler.HandleMessageAsync(message.Body, cancellationToken);
             return true;
         }
+        catch (OperationCanceledException e) when (cancellationToken.IsCancellationRequested)
+        {
+            logger.LogWarning(e, "Cancelled message {MessageId} near the Lambda timeout", message.MessageId);
+            return false;
+        }
         catch (Exception e)
         {
             logger.LogError(e, "Failed to process message {MessageId}", message.MessageId);

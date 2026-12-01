@@ -63,6 +63,7 @@ public class Function
                     .AddSerilog(dispose: true)
                     .SetMinimumLevel(logLevel))
             .AddOptions()
+            .Configure<HandlerOptions>(configuration.GetSection(HandlerOptions.SectionName))
             .AddSingleton<Handler>()
             .AddSingleton<ISafeRecordHandler, SafeRecordHandler>()
             .ConfigureLambdaImplementations(configuration)
@@ -81,6 +82,6 @@ public class Function
     public Task<SQSBatchResponse> FunctionHandler(SQSEvent evnt, ILambdaContext context)
     {
         ConfirmDependencyInjection();
-        return ServiceProvider!.GetRequiredService<Handler>().HandleAsync(evnt);
+        return ServiceProvider!.GetRequiredService<Handler>().HandleAsync(evnt, context.RemainingTime);
     }
 }

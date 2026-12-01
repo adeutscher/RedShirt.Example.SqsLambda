@@ -17,6 +17,24 @@ To change the namespace of the Lambda en-masse for your purposes, use the `init-
 bash init-repo.sh New.Namespace.Here
 ```
 
+# Configuration
+
+Settings come from environment variables. A double underscore separates sections, and names are not case
+sensitive, so `HANDLER__MAXCONCURRENCY` sets `Handler:MaxConcurrency`.
+
+| Variable                             | Default   | Purpose                                                       |
+| ------------------------------------ | --------- | ------------------------------------------------------------- |
+| `LOGLEVEL`                           | `Warning` | Minimum log level (`Trace`, `Debug`, `Information`, etc).     |
+| `HANDLER__MAXCONCURRENCY`            | `10`      | Most records processed at the same time.                      |
+| `HANDLER__TIMEOUTBUFFERMILLISECONDS` | `1000`    | Time kept back before the Lambda deadline to stop processing. |
+
+When the timeout buffer is reached, in-flight records are cancelled and records not yet started are skipped. Both are
+returned as batch item failures, so only those records are retried. Message handlers should honour the
+`CancellationToken` they are given for this to work.
+
+The event source mapping must have `ReportBatchItemFailures` turned on (`FunctionResponseTypes` in CloudFormation or
+SAM). Without it, SQS ignores the batch item failures in the response.
+
 # CI
 
 The GitHub Actions workflow (`.github/workflows/build.yml`) runs the scripts in `scripts/cicd/` in order. Each script
