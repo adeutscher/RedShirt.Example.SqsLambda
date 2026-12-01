@@ -1,4 +1,5 @@
 using Amazon.Lambda.SQSEvents;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using RedShirt.Example.SqsLambda.Core;
 
@@ -42,5 +43,28 @@ public class SafeRecordHandlerTests
 
         messageHandler.Verify(m => m.HandleMessageAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Once);
         messageHandler.Verify(m => m.HandleMessageAsync(messageString, cts.Token), Times.Once);
+    }
+
+    [Fact]
+    public async Task HandleAsync_ShouldLogExceptionWithMessageId()
+    {
+        var messageId = Guid.NewGuid().ToString();
+        // Braces in the exception message must not be treated as a log template.
+        var exception = new InvalidOperationException("BOOM {not a placeholder}");
+
+        var messageHandler = new Mock<IMessageHandler>(MockBehavior.Strict);
+        messageHandler.Setup(s => s.HandleMessageAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .ThrowsAsync(exception);
+
+        var logger = new CapturingLogger<SafeRecordHandler>();
+        var safeHandler = new SafeRecordHandler(logger, messageHandler.Object);
+
+        var result = await safeHandler.HandleAsync(new SQSEvent.SQSMessage {MessageId = messageId, Body = "x"});
+        Assert.False(result);
+
+        var entry = Assert.Single(logger.Entries);
+        Assert.Equal(LogLevel.Error, entry.Level);
+        Assert.Same(exception, entry.Exception);
+        Assert.Equal(messageId, entry.State["MessageId"]);
     }
 }

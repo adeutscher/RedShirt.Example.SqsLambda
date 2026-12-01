@@ -20,8 +20,7 @@ internal class SafeRecordHandler(ILogger<SafeRecordHandler> logger, IMessageHand
         }
         catch (Exception e)
         {
-            // ReSharper disable once TemplateIsNotCompileTimeConstantProblem
-            logger.LogError(e.Message, e);
+            logger.LogError(e, "Failed to process message {MessageId}", message.MessageId);
             return false;
         }
     }
