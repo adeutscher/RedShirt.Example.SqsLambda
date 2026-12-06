@@ -12,13 +12,13 @@
         <PackageReference Include="Amazon.Lambda.Core" Version="3.4.0"/>
         <PackageReference Include="Amazon.Lambda.Serialization.SystemTextJson" Version="3.0.1"/>
         <PackageReference Include="Amazon.Lambda.SQSEvents" Version="3.0.1"/>
-        <PackageReference Include="Microsoft.Extensions.Configuration" Version="11.0.0" />
-        <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="11.0.0" />
-        <PackageReference Include="Microsoft.Extensions.Logging" Version="11.0.0" />
-        <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" Version="11.0.0" />
-        <PackageReference Include="Serilog.Extensions.Logging" Version="11.0.1" />
-        <PackageReference Include="Serilog.Formatting.Compact" Version="3.1.0" />
-        <PackageReference Include="Serilog.Sinks.Console" Version="6.1.2" />
+        <PackageReference Include="Microsoft.Extensions.Configuration" Version="11.0.0"/>
+        <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="11.0.0"/>
+        <PackageReference Include="Microsoft.Extensions.Logging" Version="11.0.0"/>
+        <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" Version="11.0.0"/>
+        <PackageReference Include="Serilog.Extensions.Logging" Version="11.0.1"/>
+        <PackageReference Include="Serilog.Formatting.Compact" Version="3.1.0"/>
+        <PackageReference Include="Serilog.Sinks.Console" Version="6.1.2"/>
     </ItemGroup>
     <ItemGroup>
         <ProjectReference Include="..\RedShirt.Example.SqsLambda.Core\RedShirt.Example.SqsLambda.Core.csproj"/>

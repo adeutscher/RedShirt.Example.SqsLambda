@@ -11,6 +11,15 @@ public class MessageHandlerTests
             Options.Create(new MessageHandlerOptions {MaxBodyLength = maxBodyLength}));
     }
 
+    [Fact]
+    public async Task HandleMessageAsync_OverLimit_ShouldThrow()
+    {
+        var exception = await Assert.ThrowsAsync<ArgumentException>(() =>
+            CreateHandler(5).HandleMessageAsync("123456", TestContext.Current.CancellationToken));
+
+        Assert.Equal("message", exception.ParamName);
+    }
+
     [Theory]
     [InlineData(0, 10_000)]
     [InlineData(5, 5)]
@@ -19,14 +28,5 @@ public class MessageHandlerTests
     {
         await CreateHandler(maxBodyLength).HandleMessageAsync(new string('x', bodyLength),
             TestContext.Current.CancellationToken);
-    }
-
-    [Fact]
-    public async Task HandleMessageAsync_OverLimit_ShouldThrow()
-    {
-        var exception = await Assert.ThrowsAsync<ArgumentException>(() =>
-            CreateHandler(5).HandleMessageAsync("123456", TestContext.Current.CancellationToken));
-
-        Assert.Equal("message", exception.ParamName);
     }
 }

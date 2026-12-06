@@ -8,13 +8,6 @@ namespace RedShirt.Example.SqsLambda.UnitTests;
 /// </summary>
 internal class CapturingLogger<T> : ILogger<T>
 {
-    public record Entry(
-        LogLevel Level,
-        Exception? Exception,
-        string Message,
-        IReadOnlyDictionary<string, object?> State,
-        IReadOnlyList<object> Scopes);
-
     private readonly List<object> _activeScopes = [];
 
     public List<Entry> Entries { get; } = [];
@@ -29,7 +22,10 @@ internal class CapturingLogger<T> : ILogger<T>
         return new Scope(this, state);
     }
 
-    public bool IsEnabled(LogLevel logLevel) => true;
+    public bool IsEnabled(LogLevel logLevel)
+    {
+        return true;
+    }
 
     public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception,
         Func<TState, Exception?, string> formatter)
@@ -41,6 +37,13 @@ internal class CapturingLogger<T> : ILogger<T>
                 values.ToDictionary(kvp => kvp.Key, kvp => kvp.Value), _activeScopes.ToList()));
         }
     }
+
+    public record Entry(
+        LogLevel Level,
+        Exception? Exception,
+        string Message,
+        IReadOnlyDictionary<string, object?> State,
+        IReadOnlyList<object> Scopes);
 
     private sealed class Scope(CapturingLogger<T> owner, object state) : IDisposable
     {

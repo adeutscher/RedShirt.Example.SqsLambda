@@ -23,7 +23,7 @@ Settings come from environment variables. A double underscore separates sections
 sensitive, so `HANDLER__MAXCONCURRENCY` sets `Handler:MaxConcurrency`.
 
 | Variable                             | Default   | Purpose                                                             |
-| ------------------------------------ | --------- | ------------------------------------------------------------------- |
+|--------------------------------------|-----------|---------------------------------------------------------------------|
 | `LOGLEVEL`                           | `Warning` | Minimum log level (`Trace`, `Debug`, `Information`, etc).           |
 | `LOGFORMAT`                          | `Json`    | `Json` for CloudWatch Logs Insights, or `Text` for reading locally. |
 | `HANDLER__MAXCONCURRENCY`            | `10`      | Most records processed at the same time.                            |
@@ -62,7 +62,7 @@ The GitHub Actions workflow (`.github/workflows/build.yml`) runs the scripts in 
 can also be run locally from any directory:
 
 | Script            | Purpose                                                                   |
-| ----------------- | ------------------------------------------------------------------------- |
+|-------------------|---------------------------------------------------------------------------|
 | `lint.sh`         | Whitespace and conflict markers, plus `hadolint` on the Dockerfile.       |
 | `scan.sh`         | `gitleaks` secret detection and a NuGet vulnerable package audit.         |
 | `build.sh`        | Restore, build, and test with coverage (`-p` runs test apps in parallel). |
