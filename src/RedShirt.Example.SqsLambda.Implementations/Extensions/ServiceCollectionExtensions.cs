@@ -7,7 +7,7 @@ namespace RedShirt.Example.SqsLambda.Implementations.Extensions;
 public static class ServiceCollectionExtensions
 {
     public static IServiceCollection ConfigureLambdaImplementations(this IServiceCollection services,
-        IConfigurationRoot configuration)
+        IConfiguration configuration)
     {
         return services
             .ConfigureLambdaCore(configuration);

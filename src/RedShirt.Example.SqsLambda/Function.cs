@@ -7,6 +7,8 @@ using Microsoft.Extensions.Logging;
 using RedShirt.Example.SqsLambda.Extensions;
 using RedShirt.Example.SqsLambda.Implementations.Extensions;
 using Serilog;
+using Serilog.Context;
+using Serilog.Formatting.Compact;
 using LogLevel = Microsoft.Extensions.Logging.LogLevel;
 
 // Assembly attribute to enable the Lambda function's JSON input to be converted into a .NET class.
@@ -44,12 +46,17 @@ public class Function
             .AddEnvironmentVariablesWithSegmentSupport()
             .Build();
 
-        Log.Logger = new LoggerConfiguration()
+        var loggerConfiguration = new LoggerConfiguration()
             // Need to set a minimum log level in both Serilog-land and Microsoft-land
             .MinimumLevel.Verbose()
-            .Enrich.FromLogContext()
-            .WriteTo.Console(outputTemplate:
-                "{Level:u3} {Message:l}{NewLine}{Exception}")
+            .Enrich.FromLogContext();
+
+        // JSON by default, so CloudWatch Logs Insights can query properties such as MessageId and AwsRequestId.
+        // LOGFORMAT=Text gives a human-readable line instead, which is easier to read locally.
+        Log.Logger = (string.Equals(configuration["LogFormat"], "Text", StringComparison.OrdinalIgnoreCase)
+                ? loggerConfiguration.WriteTo.Console(outputTemplate:
+                    "{Level:u3} {Message:l} {Properties:j}{NewLine}{Exception}")
+                : loggerConfiguration.WriteTo.Console(new RenderedCompactJsonFormatter()))
             .CreateLogger();
 
         if (!Enum.TryParse<LogLevel>(configuration["LogLevel"], out var logLevel))
@@ -63,6 +70,7 @@ public class Function
                     .AddSerilog(dispose: true)
                     .SetMinimumLevel(logLevel))
             .AddOptions()
+            .Configure<HandlerOptions>(configuration.GetSection(HandlerOptions.SectionName))
             .AddSingleton<Handler>()
             .AddSingleton<ISafeRecordHandler, SafeRecordHandler>()
             .ConfigureLambdaImplementations(configuration)
@@ -78,9 +86,14 @@ public class Function
     /// <param name="evnt">The event for the Lambda function handler to process.</param>
     /// <param name="context">The ILambdaContext that provides methods for logging and describing the Lambda environment.</param>
     /// <returns></returns>
-    public Task<SQSBatchResponse> FunctionHandler(SQSEvent evnt, ILambdaContext context)
+    public async Task<SQSBatchResponse> FunctionHandler(SQSEvent evnt, ILambdaContext context)
     {
         ConfirmDependencyInjection();
-        return ServiceProvider!.GetRequiredService<Handler>().HandleAsync(evnt);
+
+        // Every log line written while handling this invocation carries the request ID.
+        using (LogContext.PushProperty("AwsRequestId", context.AwsRequestId))
+        {
+            return await ServiceProvider!.GetRequiredService<Handler>().HandleAsync(evnt, context.RemainingTime);
+        }
     }
 }
